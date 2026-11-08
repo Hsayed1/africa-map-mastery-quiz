@@ -2,3 +2,5 @@
 - [x] Add tested mastery model, scheduler, and browser progress storage.
 - [x] Add confidence gating, adaptive/fixed modes, reset, and debug panel.
 - [x] Verify full sessions, persistence, reset, and mobile layout.
+- [ ] Add adaptive-only confusable pairs, partner scheduling, and saved confusion counts.
+- [ ] Show comparison hints, mixed-up pairs in results, and debug counts; verify fixed mode is unchanged.
