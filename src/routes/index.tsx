@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -28,6 +28,7 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   const { mode, debug } = Route.useSearch();
+  const navigate = useNavigate();
   const fixed = mode === "fixed";
   const fixedQuestions = useMemo(() => buildSession(), []);
   const [progress, setProgress] = useState(emptyProgress);
@@ -45,8 +46,17 @@ function Index() {
     setReady(true);
   }, []);
   useEffect(() => {
-    setStage("intro"); setQuestions([]); setAnswers([]); setConfidence(null); setI(0); answered.current = false;
-  }, [mode]);
+    if (!ready) return;
+    setAnswers([]); setConfidence(null); setI(0); answered.current = false;
+    if (!progress.preTest && progress.history.length === 0 && !fixed && !debug) {
+      void navigate({ to: "/welcome", search: { mode, debug }, replace: true });
+      return;
+    }
+    if (progress.preTest || progress.history.length > 0) {
+      const first = planNext(progress.scores, progress.history.filter((a) => a.mode === "adaptive"), progress.seed)[0];
+      if (first) { setQuestions(fixed ? fixedQuestions : [questionFor(first, 0)]); setStage("quiz"); }
+    } else { setStage("intro"); setQuestions([]); }
+  }, [ready, mode, debug]);
 
   const adaptiveHistory = useMemo(() => progress.history.filter((a) => a.mode === "adaptive"), [progress.history]);
   const plan = useMemo(() => planNext(progress.scores, adaptiveHistory, progress.seed), [progress.scores, adaptiveHistory, progress.seed]);
@@ -85,7 +95,7 @@ function Index() {
   };
   const reset = () => {
     if (!window.confirm("Reset all mastery scores and answer history?")) return;
-    persist({ ...emptyProgress(), seed: Date.now() >>> 0 });
+    persist({ ...emptyProgress(), seed: Date.now() >>> 0, preTest: progress.preTest });
     setStage("intro"); setQuestions([]); setAnswers([]); setI(0); setConfidence(null); answered.current = false;
   };
   const highlight: Record<string, "target" | "correct" | "wrong"> = {};
@@ -101,7 +111,10 @@ function Index() {
     <div className="app-wrap">
       <header className="app-header">
         <p className="eyebrow">Map Quiz <span className="mode-label">{fixed ? "Fixed order" : "Adaptive"}</span></p>
-        <Button variant="ghost" size="sm" onClick={reset} disabled={!ready}><RotateCcw />Reset progress</Button>
+        <div className="header-actions">
+          <Button asChild variant="link" size="sm"><Link to="/welcome" search={{ mode, debug }}>Review the welcome page</Link></Button>
+          <Button variant="ghost" size="sm" onClick={reset} disabled={!ready}><RotateCcw />Reset progress</Button>
+        </div>
       </header>
       {storageError && <p role="alert" className="storage-warning">Progress could not be saved in this browser. Your current round still works.</p>}
       {debug && ready && <aside className="debug-panel">
@@ -119,7 +132,7 @@ function Index() {
             <p className="eyebrow">Africa</p>
             <h1>Learn the 54 countries of Africa</h1>
             <p className="muted">{SESSION_LENGTH} questions per round</p>
-            <Button className="btn" onClick={start} disabled={!ready}>Start</Button>
+            <Button className="btn" onClick={start} disabled={!ready}>Start practice</Button>
           </div>
         </main>
       )}
