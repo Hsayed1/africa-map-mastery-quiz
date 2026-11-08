@@ -203,11 +203,12 @@ h1, h2 { font-family: "Fraunces", Georgia, serif; font-weight: 600; letter-spaci
 .confidence legend { font-size: .85rem; margin-bottom: .5rem; font-weight: 500; }
 .confidence-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem; }
 .confidence-options button { padding-inline: .4rem; }
-.debug-panel { border-top: 1px solid var(--border); padding: 1.5rem; max-width: 72rem; margin: auto; }
+.debug-panel { border-block: 1px solid var(--border); padding: 1.5rem; max-width: 72rem; margin: auto; }
 .debug-panel h2 { font-size: 1.5rem; margin-bottom: 1rem; }
 .debug-panel h3 { font-size: .85rem; font-weight: 600; }
 .next-countries { display: flex; flex-wrap: wrap; gap: .5rem 2rem; list-style: decimal; padding: .75rem 1.2rem 1.5rem; }
-.debug-table { max-height: 20rem; overflow: auto; max-width: 32rem; }
+.debug-tables { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1rem; }
+.debug-table { max-height: 12rem; overflow: auto; min-width: 0; }
 .debug-table table { border-collapse: collapse; width: 100%; font-size: .85rem; }
 .debug-table caption { text-align: left; padding: .5rem; color: var(--muted-foreground); }
 .debug-table th { text-align: left; background: var(--card); position: sticky; top: 0; }
