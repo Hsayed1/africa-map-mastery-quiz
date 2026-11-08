@@ -162,6 +162,16 @@ h1, h2 { font-family: "Fraunces", Georgia, serif; font-weight: 600; letter-spaci
 .intro h1 { font-size: 2.25rem; line-height: 1.1; margin: .5rem 0 1rem; }
 .intro { max-width: 30rem; }
 .intro .btn { margin-top: 1.5rem; }
+.welcome-layout { max-width: 72rem; margin: auto; display: grid; gap: 2rem; align-items: start; }
+.welcome-copy { max-width: 40rem; display: grid; gap: 1rem; }
+.welcome-copy h1 { font-size: 2.25rem; line-height: 1.15; }
+.welcome-copy h2 { font-size: 1.4rem; margin-top: .5rem; }
+.welcome-copy p { line-height: 1.6; }
+.welcome-layout .map-frame { max-width: 40rem; width: 100%; }
+.welcome-actions { margin-block: .5rem 1rem; }
+.pre-test-score { font-size: 2rem; font-variant-numeric: tabular-nums; }
+.header-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .25rem; }
+.header-actions a { white-space: normal; height: auto; text-align: center; }
 .eyebrow { text-transform: uppercase; letter-spacing: .12em; font-size: .75rem; font-weight: 600; color: var(--primary); }
 .muted { color: var(--muted-foreground); }
 .btn { background: var(--primary); color: var(--primary-foreground); border-radius: .6rem; padding: .7rem 1.4rem; font-weight: 600; transition: opacity .15s; }
