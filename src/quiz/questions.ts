@@ -8,11 +8,20 @@ export type Question =
 
 // Deterministic distractors: the next countries in the list, with choices rotated by index.
 function choicesFor(index: number, list: Country[]): Country[] {
-  const target = list[index]!;
-  const others = [1, 2, 3].map((o) => COUNTRIES[(COUNTRIES.indexOf(target) + o * 7) % COUNTRIES.length]!);
+  const target = list[index];
+  if (!target) return [];
+  const others = [1, 2, 3].flatMap((o) => {
+    const country = COUNTRIES[(COUNTRIES.indexOf(target) + o * 7) % COUNTRIES.length];
+    return country ? [country] : [];
+  });
   const all = [target, ...others];
   const shift = index % 4;
   return [...all.slice(shift), ...all.slice(0, shift)];
+}
+
+export function questionFor(country: Country, index: number): Question {
+  return index % 2 === 0 ? { type: "locate", country }
+    : { type: "name", country, choices: choicesFor(0, [country]).slice(index % 4).concat(choicesFor(0, [country]).slice(0, index % 4)) };
 }
 
 export function buildSession(list: Country[] = COUNTRIES, length = SESSION_LENGTH): Question[] {

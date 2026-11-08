@@ -8,3 +8,7 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Keep mastery arithmetic in `src/quiz/masteryModel.ts`, scheduling in `scheduler.ts`, and versioned browser persistence in `progress.ts` so each learning rule is independently testable without a server.
+- Forecast adaptive questions using the saved seed and adaptive answer history; forecasts assume no new mistakes and recalculate after answers so debugging does not consume randomness or change the quiz.
+- Restore localStorage only after hydration; fixed mode records confidence/history but never updates mastery or influences adaptive scheduling.
