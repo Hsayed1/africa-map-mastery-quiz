@@ -104,6 +104,15 @@ function Index() {
         <Button variant="ghost" size="sm" onClick={reset} disabled={!ready}><RotateCcw />Reset progress</Button>
       </header>
       {storageError && <p role="alert" className="storage-warning">Progress could not be saved in this browser. Your current round still works.</p>}
+      {debug && ready && <aside className="debug-panel">
+        <h2>Developer panel</h2>
+        <h3>Next 5 countries{fixed ? " · fixed order" : " · adaptive"}</h3>
+        <ol className="next-countries">{debugPlan.map((c, index) => <li key={`${index}-${c.code}`}>{c.name}</li>)}</ol>
+        <div className="debug-tables">
+          {!fixed && <div className="debug-table"><table><caption>Pair confusion counts</caption><thead><tr><th>Pair</th><th>Confusions</th></tr></thead><tbody>{CONFUSABLE_PAIRS.map((pair) => <tr key={pair.id}><td>{pair.label}</td><td>{pairCounts[pair.id]}</td></tr>)}</tbody></table></div>}
+          <div className="debug-table"><table><caption>Mastery scores{fixed ? " (unchanged in fixed mode)" : ""}</caption><thead><tr><th>Country</th><th>Mastery</th></tr></thead><tbody>{[...COUNTRIES].sort((a, b) => (progress.scores[a.code] ?? 0.2) - (progress.scores[b.code] ?? 0.2) || a.name.localeCompare(b.name)).map((c) => <tr key={c.code}><td>{c.name}</td><td>{(progress.scores[c.code] ?? 0.2).toFixed(2)}</td></tr>)}</tbody></table></div>
+        </div>
+      </aside>}
       {stage === "intro" && (
         <main className="shell center">
           <div className="intro">
@@ -151,13 +160,6 @@ function Index() {
           <AfricaMap highlight={highlight} onSelect={q.type === "locate" ? choose : undefined} disabled={!confidence || !!answer} />
         </main>
       )}
-      {debug && ready && <aside className="debug-panel">
-        <h2>Developer panel</h2>
-        <h3>Next 5 countries{fixed ? " · fixed order" : " · adaptive"}</h3>
-        <ol className="next-countries">{debugPlan.map((c, index) => <li key={`${index}-${c.code}`}>{c.name}</li>)}</ol>
-        {!fixed && <div className="debug-table"><table><caption>Pair confusion counts</caption><thead><tr><th>Pair</th><th>Confusions</th></tr></thead><tbody>{CONFUSABLE_PAIRS.map((pair) => <tr key={pair.id}><td>{pair.label}</td><td>{pairCounts[pair.id]}</td></tr>)}</tbody></table></div>}
-        <div className="debug-table"><table><caption>Mastery scores{fixed ? " (unchanged in fixed mode)" : ""}</caption><thead><tr><th>Country</th><th>Mastery</th></tr></thead><tbody>{[...COUNTRIES].sort((a, b) => (progress.scores[a.code] ?? 0.2) - (progress.scores[b.code] ?? 0.2) || a.name.localeCompare(b.name)).map((c) => <tr key={c.code}><td>{c.name}</td><td>{(progress.scores[c.code] ?? 0.2).toFixed(2)}</td></tr>)}</tbody></table></div>
-      </aside>}
     </div>
   );
 }
