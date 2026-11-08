@@ -3,7 +3,7 @@ import { emptyProgress, loadProgress, saveProgress, STORAGE_KEY } from "./progre
 
 describe("browser progress", () => {
   it("persists mastery and confidence with answer history", () => {
-    const progress = emptyProgress(); progress.scores.NGA = 0.45;
+    const progress = emptyProgress(); progress.scores['NGA'] = 0.45;
     progress.history.push({ countryCode: "NGA", chosen: "NGA", correct: true, confidence: "Sure", type: "locate", mode: "adaptive", answeredAt: "2026-11-08T00:21:00Z" });
     expect(saveProgress(localStorage, progress)).toBe(true);
     expect(loadProgress(localStorage)).toEqual(progress);

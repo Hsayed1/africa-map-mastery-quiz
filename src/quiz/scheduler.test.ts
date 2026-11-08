@@ -5,7 +5,7 @@ import { scheduleNext, planNext, type ScheduledAnswer } from "./scheduler";
 
 describe("adaptive scheduler", () => {
   it("selects the lowest eligible mastery", () => {
-    const scores = initialMastery(); scores.ZWE = 0;
+    const scores = initialMastery(); scores['ZWE'] = 0;
     expect(scheduleNext(scores, [], () => 0).code).toBe("ZWE");
   });
   it("never repeats the last three countries", () => {
@@ -30,7 +30,7 @@ describe("adaptive scheduler", () => {
     });
   });
   it("randomly chooses among scores within 0.05", () => {
-    const scores = initialMastery(); scores.NGA = 0.15;
+    const scores = initialMastery(); scores['NGA'] = 0.15;
     expect(scheduleNext(scores, [], () => 0).code).toBe("NGA");
     expect(scheduleNext(scores, [], () => 0.999).code).toBe("ZWE");
   });

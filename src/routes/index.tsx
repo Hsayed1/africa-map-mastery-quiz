@@ -11,8 +11,8 @@ import { emptyProgress, loadProgress, saveProgress, type AnswerRecord } from "@/
 
 export const Route = createFileRoute("/")({
   validateSearch: (search: Record<string, unknown>) => ({
-    mode: search.mode === "fixed" ? "fixed" as const : "adaptive" as const,
-    debug: search.debug === "true" || search.debug === true,
+    mode: search['mode'] === "fixed" ? "fixed" as const : "adaptive" as const,
+    debug: search['debug'] === "true" || search['debug'] === true,
   }),
   head: () => ({ meta: [
     { title: "Map Quiz — Learn the 54 countries of Africa" },
