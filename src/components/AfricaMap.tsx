@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import map from "@/data/africa-map.json";
+import { Button } from "@/components/ui/button";
 
 type Props = {
   highlight?: Record<string, "target" | "correct" | "wrong">;
@@ -23,12 +24,14 @@ export function AfricaMap({ highlight = {}, onSelect, disabled }: Props) {
     setView({ k, x: px - (px - v.x) * r, y: py - (py - v.y) * r });
   };
   const toSvg = (cx: number, cy: number) => {
-    const rect = ref.current!.getBoundingClientRect();
+    const rect = ref.current?.getBoundingClientRect();
+    if (!rect) return [0, 0];
     return [((cx - rect.left) / rect.width) * map.width, ((cy - rect.top) / rect.height) * map.height];
   };
 
   useEffect(() => {
-    const el = ref.current!;
+    const el = ref.current;
+    if (!el) return;
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
       const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 100 : 1);
@@ -57,7 +60,8 @@ export function AfricaMap({ highlight = {}, onSelect, disabled }: Props) {
         onPointerMove={(e) => {
           const d = drag.current;
           if (!d || e.buttons === 0) return;
-          const rect = ref.current!.getBoundingClientRect();
+          const rect = ref.current?.getBoundingClientRect();
+          if (!rect) return;
           const s = map.width / rect.width;
           const dx = (e.clientX - d.sx) * s, dy = (e.clientY - d.sy) * s;
           if (Math.abs(dx) + Math.abs(dy) > 6) d.moved = true;
@@ -79,9 +83,9 @@ export function AfricaMap({ highlight = {}, onSelect, disabled }: Props) {
         </g>
       </svg>
       <div className="map-controls">
-        <button aria-label="Zoom in" onClick={() => zoomAt(view.k * 1.6, map.width / 2, map.height / 2)}>+</button>
-        <button aria-label="Zoom out" onClick={() => zoomAt(view.k / 1.6, map.width / 2, map.height / 2)}>−</button>
-        <button aria-label="Reset view" onClick={() => setView({ k: 1, x: 0, y: 0 })}>⟲</button>
+        <Button variant="outline" size="icon" title="Zoom in" aria-label="Zoom in" onClick={() => zoomAt(view.k * 1.6, map.width / 2, map.height / 2)}>+</Button>
+        <Button variant="outline" size="icon" title="Zoom out" aria-label="Zoom out" onClick={() => zoomAt(view.k / 1.6, map.width / 2, map.height / 2)}>−</Button>
+        <Button variant="outline" size="icon" title="Reset view" aria-label="Reset view" onClick={() => setView({ k: 1, x: 0, y: 0 })}>⟲</Button>
       </div>
     </div>
   );
