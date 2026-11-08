@@ -8,6 +8,7 @@ import { buildSession, questionFor, SESSION_LENGTH, type Question } from "@/quiz
 import { CONFIDENCES, updateMastery, type Confidence } from "@/quiz/masteryModel";
 import { planNext } from "@/quiz/scheduler";
 import { emptyProgress, loadProgress, saveProgress, type AnswerRecord } from "@/quiz/progress";
+import { CONFUSABLE_PAIRS, confusedPair, pairConfusionCounts, pairsForCountry } from "@/quiz/confusablePairs";
 
 export const Route = createFileRoute("/")({
   validateSearch: (search: Record<string, unknown>) => ({
@@ -51,6 +52,10 @@ function Index() {
   const plan = useMemo(() => planNext(progress.scores, adaptiveHistory, progress.seed), [progress.scores, adaptiveHistory, progress.seed]);
   const q = questions[i];
   const answer = answers[i];
+  const pairCounts = useMemo(() => pairConfusionCounts(progress.history), [progress.history]);
+  const mixedPairs = CONFUSABLE_PAIRS.filter((pair) => (pairCounts[pair.id] ?? 0) >= 1);
+  const actualPair = answer && !answer.correct ? confusedPair(answer.countryCode, answer.chosen) : undefined;
+  const feedbackPairs = !fixed && answer && !answer.correct ? actualPair ? [actualPair] : pairsForCountry(answer.countryCode) : [];
   const persist = (next: typeof progress) => {
     setProgress(next);
     try { setStorageError(!saveProgress(window.localStorage, next)); }
@@ -115,6 +120,10 @@ function Index() {
             <p className="eyebrow">Round complete</p>
             <h1>{answers.filter((a) => a.correct).length} / {SESSION_LENGTH}</h1>
             {missed.length ? <><p className="muted">Countries to review:</p><ul className="missed">{Array.from(new Set(missed.map((a) => a.countryCode))).map((code) => <li key={code}>{countryName(code)}</li>)}</ul></> : <p className="muted">Perfect score!</p>}
+            {!fixed && <section aria-labelledby="mixed-pairs-heading">
+              <h2 id="mixed-pairs-heading">Pairs you still mix up</h2>
+              {mixedPairs.length ? <ul className="missed">{mixedPairs.map((pair) => <li key={pair.id}>{pair.label} — {pairCounts[pair.id]}</li>)}</ul> : <p className="muted">No pair mix-ups recorded.</p>}
+            </section>}
             <Button className="btn" onClick={start}>Start again</Button>
           </div>
         </main>
@@ -135,6 +144,7 @@ function Index() {
             })}</div>}
             {answer && <div role="status" className={`feedback ${answer.correct ? "ok" : "bad"}`}>
               {answer.correct ? `Correct! That's ${q.country.name}.` : `You chose ${countryName(answer.chosen)}. The correct answer is ${q.country.name}.`}
+              {feedbackPairs.map((pair) => <p key={pair.id}>{pair.hint}</p>)}
               <Button className="btn" onClick={next}>{i + 1 >= SESSION_LENGTH ? "See results" : "Next question"}</Button>
             </div>}
           </section>
@@ -145,6 +155,7 @@ function Index() {
         <h2>Developer panel</h2>
         <h3>Next 5 countries{fixed ? " · fixed order" : " · adaptive"}</h3>
         <ol className="next-countries">{debugPlan.map((c, index) => <li key={`${index}-${c.code}`}>{c.name}</li>)}</ol>
+        {!fixed && <div className="debug-table"><table><caption>Pair confusion counts</caption><thead><tr><th>Pair</th><th>Confusions</th></tr></thead><tbody>{CONFUSABLE_PAIRS.map((pair) => <tr key={pair.id}><td>{pair.label}</td><td>{pairCounts[pair.id]}</td></tr>)}</tbody></table></div>}
         <div className="debug-table"><table><caption>Mastery scores{fixed ? " (unchanged in fixed mode)" : ""}</caption><thead><tr><th>Country</th><th>Mastery</th></tr></thead><tbody>{[...COUNTRIES].sort((a, b) => (progress.scores[a.code] ?? 0.2) - (progress.scores[b.code] ?? 0.2) || a.name.localeCompare(b.name)).map((c) => <tr key={c.code}><td>{c.name}</td><td>{(progress.scores[c.code] ?? 0.2).toFixed(2)}</td></tr>)}</tbody></table></div>
       </aside>}
     </div>
