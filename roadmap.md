@@ -6,3 +6,6 @@
 - [x] Show comparison hints, mixed-up pairs in results, and debug counts; verify fixed mode is unchanged.
 - [x] Add welcome and fixed 15-country pre-test with saved results.
 - [x] Connect returning-learner practice and welcome review; verify the full flow.
+- [x] Add three assessment forms, transfer questions, and backward-compatible browser results.
+- [x] Connect assessment pages and score comparisons without changing practice rules.
+- [x] Verify all assessment flows, scoring, persistence, and mobile layout.

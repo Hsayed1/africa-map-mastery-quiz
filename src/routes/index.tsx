@@ -95,7 +95,7 @@ function Index() {
   };
   const reset = () => {
     if (!window.confirm("Reset all mastery scores and answer history?")) return;
-    persist({ ...emptyProgress(), seed: Date.now() >>> 0, preTest: progress.preTest });
+    persist({ ...emptyProgress(), seed: Date.now() >>> 0, preTest: progress.preTest, tests: progress.tests });
     setStage("intro"); setQuestions([]); setAnswers([]); setI(0); setConfidence(null); answered.current = false;
   };
   const highlight: Record<string, "target" | "correct" | "wrong"> = {};
@@ -112,6 +112,8 @@ function Index() {
       <header className="app-header">
         <p className="eyebrow">Map Quiz <span className="mode-label">{fixed ? "Fixed order" : "Adaptive"}</span></p>
         <div className="header-actions">
+          <Button asChild variant="link" size="sm"><Link to="/post-test" search={{ mode, debug }}>Post test</Link></Button>
+          <Button asChild variant="link" size="sm"><Link to="/delayed-test" search={{ mode, debug }}>Delayed test</Link></Button>
           <Button asChild variant="link" size="sm"><Link to="/welcome" search={{ mode, debug }}>Review the welcome page</Link></Button>
           <Button variant="ghost" size="sm" onClick={reset} disabled={!ready}><RotateCcw />Reset progress</Button>
         </div>
@@ -146,7 +148,10 @@ function Index() {
               <h2 id="mixed-pairs-heading">Pairs you still mix up</h2>
               {mixedPairs.length ? <ul className="missed">{mixedPairs.map((pair) => <li key={pair.id}>{pair.label} — {pairCounts[pair.id]}</li>)}</ul> : <p className="muted">No pair mix-ups recorded.</p>}
             </section>}
-            <Button className="btn" onClick={start}>Start again</Button>
+            <div className="test-actions">
+              <Button asChild className="btn"><Link to="/post-test" search={{ mode, debug }}>{progress.tests.post ? "Review post test scores" : "Take the post test"}</Link></Button>
+              <Button variant="outline" onClick={start}>Start again</Button>
+            </div>
           </div>
         </main>
       )}

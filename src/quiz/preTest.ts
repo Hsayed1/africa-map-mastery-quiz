@@ -1,7 +1,8 @@
 import { COUNTRIES } from "./countries";
+import { TEST_LOCATE_CODES } from "./tests";
 
 // Broad coverage, small states, and three commonly confused pairs.
-export const PRE_TEST_CODES = ["EGY", "ZAF", "KEN", "MDG", "NGA", "NER", "GIN", "GNB", "COG", "COD", "GMB", "LSO", "RWA", "DJI", "SYC"] as const;
+export const PRE_TEST_CODES = TEST_LOCATE_CODES.pre;
 export const PRE_TEST_COUNTRIES = PRE_TEST_CODES.flatMap((code) => {
   const country = COUNTRIES.find((c) => c.code === code);
   return country ? [country] : [];

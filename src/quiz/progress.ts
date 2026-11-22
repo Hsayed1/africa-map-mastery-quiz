@@ -1,15 +1,16 @@
 import { COUNTRIES } from "./countries";
 import { CONFIDENCES, initialMastery, type Confidence, type MasteryScores } from "./masteryModel";
 import { restorePreTest, type PreTestResult } from "./preTest";
+import { restoreTests, type TestResults } from "./tests";
 
 export const STORAGE_KEY = "africa-map-quiz-progress-v1";
 export type AnswerRecord = {
   countryCode: string; chosen: string; correct: boolean; confidence: Confidence;
   type: "locate" | "name"; mode: "adaptive" | "fixed"; answeredAt: string;
 };
-export type Progress = { version: 1; scores: MasteryScores; history: AnswerRecord[]; seed: number; preTest: PreTestResult | null };
+export type Progress = { version: 1; scores: MasteryScores; history: AnswerRecord[]; seed: number; preTest: PreTestResult | null; tests: TestResults };
 export function emptyProgress(): Progress {
-  return { version: 1, scores: initialMastery(), history: [], seed: 1, preTest: null };
+  return { version: 1, scores: initialMastery(), history: [], seed: 1, preTest: null, tests: {} };
 }
 
 export function loadProgress(storage: Pick<Storage, "getItem">): Progress {
@@ -27,7 +28,7 @@ export function loadProgress(storage: Pick<Storage, "getItem">): Progress {
     const history = parsed.history.filter((a: AnswerRecord | null) => a && codes.has(a.countryCode)
       && codes.has(a.chosen) && typeof a.correct === "boolean" && CONFIDENCES.includes(a.confidence)
       && ["locate", "name"].includes(a.type) && ["adaptive", "fixed"].includes(a.mode) && typeof a.answeredAt === "string");
-    return { version: 1, scores, history, seed: Number.isFinite(parsed.seed) ? parsed.seed : 1, preTest: restorePreTest(parsed.preTest) };
+    return { version: 1, scores, history, seed: Number.isFinite(parsed.seed) ? parsed.seed : 1, preTest: restorePreTest(parsed.preTest), tests: restoreTests(parsed.tests) };
   } catch { return emptyProgress(); }
 }
 

@@ -170,6 +170,17 @@ h1, h2 { font-family: "Fraunces", Georgia, serif; font-weight: 600; letter-spaci
 .welcome-layout .map-frame { max-width: 40rem; width: 100%; }
 .welcome-actions { margin-block: .5rem 1rem; }
 .pre-test-score { font-size: 2rem; font-variant-numeric: tabular-nums; }
+.transfer-layout { max-width: 40rem; margin: auto; }
+.test-results { width: 100%; }
+.test-scores { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; margin-block: 1.5rem; }
+.test-scores dt { color: var(--muted-foreground); }
+.test-scores dd { font-size: 2rem; font-variant-numeric: tabular-nums; }
+.test-comparison { border-collapse: collapse; width: 100%; margin-block: 1.5rem; text-align: left; }
+.test-comparison caption { text-align: left; font-weight: 600; margin-bottom: .5rem; }
+.test-comparison th, .test-comparison td { padding: .65rem .4rem; border-bottom: 1px solid var(--border); }
+.test-comparison td { font-variant-numeric: tabular-nums; }
+.test-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-top: 1.5rem; }
+.intro .test-actions .btn { margin-top: 0; }
 .header-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .25rem; }
 .header-actions a { white-space: normal; height: auto; text-align: center; }
 .eyebrow { text-transform: uppercase; letter-spacing: .12em; font-size: .75rem; font-weight: 600; color: var(--primary); }

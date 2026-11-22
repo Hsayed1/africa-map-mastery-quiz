@@ -10,12 +10,24 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as DelayedTestRouteImport } from './routes/delayed-test'
+import { Route as PostTestRouteImport } from './routes/post-test'
 import { Route as PreTestRouteImport } from './routes/pre-test'
 import { Route as WelcomeRouteImport } from './routes/welcome'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DelayedTestRoute = DelayedTestRouteImport.update({
+  id: '/delayed-test',
+  path: '/delayed-test',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PostTestRoute = PostTestRouteImport.update({
+  id: '/post-test',
+  path: '/post-test',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PreTestRoute = PreTestRouteImport.update({
@@ -31,30 +43,39 @@ const WelcomeRoute = WelcomeRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/delayed-test': typeof DelayedTestRoute
+  '/post-test': typeof PostTestRoute
   '/pre-test': typeof PreTestRoute
   '/welcome': typeof WelcomeRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/delayed-test': typeof DelayedTestRoute
+  '/post-test': typeof PostTestRoute
   '/pre-test': typeof PreTestRoute
   '/welcome': typeof WelcomeRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/delayed-test': typeof DelayedTestRoute
+  '/post-test': typeof PostTestRoute
   '/pre-test': typeof PreTestRoute
   '/welcome': typeof WelcomeRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/pre-test' | '/welcome'
+  fullPaths: '/' | '/delayed-test' | '/post-test' | '/pre-test' | '/welcome'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/pre-test' | '/welcome'
-  id: '__root__' | '/' | '/pre-test' | '/welcome'
+  to: '/' | '/delayed-test' | '/post-test' | '/pre-test' | '/welcome'
+  id:
+    '__root__' | '/' | '/delayed-test' | '/post-test' | '/pre-test' | '/welcome'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  DelayedTestRoute: typeof DelayedTestRoute
+  PostTestRoute: typeof PostTestRoute
   PreTestRoute: typeof PreTestRoute
   WelcomeRoute: typeof WelcomeRoute
 }
@@ -66,6 +87,20 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/delayed-test': {
+      id: '/delayed-test'
+      path: '/delayed-test'
+      fullPath: '/delayed-test'
+      preLoaderRoute: typeof DelayedTestRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/post-test': {
+      id: '/post-test'
+      path: '/post-test'
+      fullPath: '/post-test'
+      preLoaderRoute: typeof PostTestRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/pre-test': {
@@ -87,6 +122,8 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  DelayedTestRoute: DelayedTestRoute,
+  PostTestRoute: PostTestRoute,
   PreTestRoute: PreTestRoute,
   WelcomeRoute: WelcomeRoute,
 }
