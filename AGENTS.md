@@ -16,3 +16,4 @@
 - Welcome and each assessment use separate content routes with a shared assessment screen; keep all three forms and scoring in `src/quiz/tests.ts`, retaining `preTest.ts` as a legacy compatibility adapter so old baselines remain usable.
 - Store assessments separately from practice history/mastery in version-1 browser progress; preserve old Locate-only baselines and display an unavailable transfer score rather than inventing one.
 - Shuffle transfer choices only when a question is shown after hydration, independently of the adaptive seed, so tests never influence practice scheduling.
+- Derive learner-map bands and seen status from mastery and adaptive target history in `src/quiz/learnerMap.ts`; reuse `AfricaMap` geometry and controls without mutating learning or scheduling state.

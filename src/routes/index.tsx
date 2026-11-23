@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AfricaMap } from "@/components/AfricaMap";
+import { LearnerMap } from "@/components/LearnerMap";
 import { COUNTRIES, countryName } from "@/quiz/countries";
 import { buildSession, questionFor, SESSION_LENGTH, type Question } from "@/quiz/questions";
 import { CONFIDENCES, updateMastery, type Confidence } from "@/quiz/masteryModel";
@@ -140,9 +141,10 @@ function Index() {
       )}
       {stage === "done" && (
         <main className="shell center">
-          <div className="intro">
+          <div className={`intro ${!fixed ? "adaptive-summary" : ""}`}>
             <p className="eyebrow">Round complete</p>
             <h1>{answers.filter((a) => a.correct).length} / {SESSION_LENGTH}</h1>
+            {!fixed && <LearnerMap scores={progress.scores} history={progress.history} />}
             {missed.length ? <><p className="muted">Countries to review:</p><ul className="missed">{Array.from(new Set(missed.map((a) => a.countryCode))).map((code) => <li key={code}>{countryName(code)}</li>)}</ul></> : <p className="muted">Perfect score!</p>}
             {!fixed && <section aria-labelledby="mixed-pairs-heading">
               <h2 id="mixed-pairs-heading">Pairs you still mix up</h2>

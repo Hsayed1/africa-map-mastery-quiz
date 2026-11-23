@@ -1,16 +1,20 @@
 import { useEffect, useRef, useState } from "react";
 import map from "@/data/africa-map.json";
 import { Button } from "@/components/ui/button";
+import type { MasteryBand } from "@/quiz/learnerMap";
 
 type Props = {
   highlight?: Record<string, "target" | "correct" | "wrong">;
   onSelect?: ((code: string) => void) | undefined;
   disabled?: boolean | undefined;
+  masteryBands?: Record<string, MasteryBand>;
+  countryLabels?: Record<string, string>;
+  onInspect?: (code: string) => void;
 };
 
 const MIN = 1, MAX = 8;
 
-export function AfricaMap({ highlight = {}, onSelect, disabled }: Props) {
+export function AfricaMap({ highlight = {}, onSelect, disabled, masteryBands, countryLabels, onInspect }: Props) {
   const ref = useRef<SVGSVGElement>(null);
   const [view, setView] = useState({ k: 1, x: 0, y: 0 });
   const viewRef = useRef(view);
@@ -21,12 +25,15 @@ export function AfricaMap({ highlight = {}, onSelect, disabled }: Props) {
     const v = viewRef.current;
     const k = Math.min(MAX, Math.max(MIN, next));
     const r = k / v.k;
-    setView({ k, x: px - (px - v.x) * r, y: py - (py - v.y) * r });
+    const nextView = { k, x: px - (px - v.x) * r, y: py - (py - v.y) * r };
+    viewRef.current = nextView;
+    setView(nextView);
   };
   const toSvg = (cx: number, cy: number) => {
-    const rect = ref.current?.getBoundingClientRect();
-    if (!rect) return [0, 0];
-    return [((cx - rect.left) / rect.width) * map.width, ((cy - rect.top) / rect.height) * map.height];
+    const matrix = ref.current?.getScreenCTM();
+    if (!matrix) return [0, 0];
+    const point = new DOMPoint(cx, cy).matrixTransform(matrix.inverse());
+    return [point.x, point.y];
   };
 
   useEffect(() => {
@@ -43,10 +50,20 @@ export function AfricaMap({ highlight = {}, onSelect, disabled }: Props) {
   }, []);
 
   const select = (code: string) => {
-    if (disabled || drag.current?.moved) return;
+    if (drag.current?.moved) return;
+    if (onInspect) { onInspect(code); return; }
+    if (disabled) return;
     onSelect?.(code);
   };
-  const cls = (code: string) => `country ${highlight[code] ?? ""} ${onSelect && !disabled ? "clickable" : ""}`;
+  const cls = (code: string) => `country ${highlight[code] ?? ""} ${masteryBands ? `mastery-${masteryBands[code] ?? "unseen"}` : ""} ${onSelect && !disabled ? "clickable" : ""} ${onInspect ? "inspectable" : ""}`;
+  const inspectProps = (code: string) => onInspect ? {
+    role: "button", tabIndex: 0, "aria-label": countryLabels?.[code],
+    onPointerEnter: () => { if (!drag.current) onInspect(code); },
+    onFocus: () => onInspect(code),
+    onKeyDown: (event: React.KeyboardEvent<SVGElement>) => {
+      if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onInspect(code); }
+    },
+  } : {};
 
   return (
     <div className="map-frame">
@@ -54,8 +71,8 @@ export function AfricaMap({ highlight = {}, onSelect, disabled }: Props) {
         ref={ref}
         viewBox={`0 0 ${map.width} ${map.height}`}
         className="map-svg"
-        role="img"
-        aria-label="Map of Africa"
+        role={onInspect ? "group" : "img"}
+        aria-label={onInspect ? "Your learning map of Africa" : "Map of Africa"}
         onPointerDown={(e) => { drag.current = { sx: e.clientX, sy: e.clientY, x: view.x, y: view.y, moved: false }; }}
         onPointerMove={(e) => {
           const d = drag.current;
@@ -73,12 +90,12 @@ export function AfricaMap({ highlight = {}, onSelect, disabled }: Props) {
           {map.background.map((d, i) => <path key={i} d={d} className="country-bg" style={{ strokeWidth: 0.6 / view.k }} />)}
           {map.countries.map((c) => (
             <path key={c.code} d={c.d} className={cls(c.code)} style={{ strokeWidth: 0.6 / view.k }}
-              onClick={() => select(c.code)} />
+              {...inspectProps(c.code)} onClick={() => select(c.code)} />
           ))}
           {map.countries.filter((c) => c.small).map((c) => (
-            <circle key={`h-${c.code}`} cx={c.cx} cy={c.cy} r={12 / Math.sqrt(view.k)}
-              className={`hit-ring ${highlight[c.code] ?? ""}`} style={{ strokeWidth: 1.2 / view.k }}
-              onClick={() => select(c.code)} />
+            <circle key={`h-${c.code}`} cx={c.cx} cy={c.cy} r={(onInspect ? 24 : 12) / Math.sqrt(view.k)}
+              className={`hit-ring ${highlight[c.code] ?? ""} ${masteryBands ? `mastery-ring mastery-${masteryBands[c.code] ?? "unseen"}` : ""}`} style={{ strokeWidth: 1.2 / view.k }}
+              {...inspectProps(c.code)} onClick={() => select(c.code)} />
           ))}
         </g>
       </svg>

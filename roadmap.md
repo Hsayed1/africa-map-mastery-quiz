@@ -9,3 +9,5 @@
 - [x] Add three assessment forms, transfer questions, and backward-compatible browser results.
 - [x] Connect assessment pages and score comparisons without changing practice rules.
 - [x] Verify all assessment flows, scoring, persistence, and mobile layout.
+- [x] Add an adaptive-only learner map with tested mastery bands and adaptive-history seen status.
+- [x] Verify session summaries, country labels, small-country phone interaction, and unchanged fixed mode.

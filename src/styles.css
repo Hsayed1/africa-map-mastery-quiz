@@ -153,6 +153,11 @@
   --success-soft: oklch(0.93 0.05 150);
   --danger: oklch(0.6 0.2 27);
   --danger-soft: oklch(0.94 0.04 27);
+  --mastery-unseen: oklch(0.76 0 0);
+  --mastery-learning: oklch(0.62 0.2 27);
+  --mastery-getting-there: oklch(0.75 0.17 55);
+  --mastery-good: oklch(0.89 0.17 95);
+  --mastery-strong: oklch(0.67 0.16 150);
 }
 body { font-family: "DM Sans", system-ui, sans-serif; }
 h1, h2 { font-family: "Fraunces", Georgia, serif; font-weight: 600; letter-spacing: 0; }
@@ -161,6 +166,24 @@ h1, h2 { font-family: "Fraunces", Georgia, serif; font-weight: 600; letter-spaci
 .panel { background: var(--card); border: 1px solid var(--border); border-radius: 1rem; padding: 2.5rem; max-width: 30rem; }
 .intro h1 { font-size: 2.25rem; line-height: 1.1; margin: .5rem 0 1rem; }
 .intro { max-width: 30rem; }
+.intro.adaptive-summary { width: 100%; max-width: 44rem; }
+.learner-map { margin-block: 1.5rem; }
+.learner-map h2 { font-size: 1.5rem; }
+.mastery-legend { display: flex; flex-wrap: wrap; gap: .6rem 1.1rem; margin-block: .75rem 1rem; font-size: .85rem; }
+.mastery-legend li { display: flex; align-items: center; gap: .4rem; }
+.mastery-swatch { width: .85rem; height: .85rem; flex-shrink: 0; border: 1px solid var(--foreground); border-radius: 2px; background: var(--mastery-fill); }
+.mastery-unseen { --mastery-fill: var(--mastery-unseen); }
+.mastery-learning { --mastery-fill: var(--mastery-learning); }
+.mastery-getting-there { --mastery-fill: var(--mastery-getting-there); }
+.mastery-good { --mastery-fill: var(--mastery-good); }
+.mastery-strong { --mastery-fill: var(--mastery-strong); }
+.country.inspectable { fill: var(--mastery-fill); cursor: pointer; }
+.country.inspectable:hover, .country.inspectable:focus-visible { stroke: var(--foreground); outline: none; }
+.hit-ring.mastery-ring { fill: color-mix(in oklab, var(--mastery-fill) 40%, transparent); stroke: var(--foreground); }
+.hit-ring.mastery-ring:hover, .hit-ring.mastery-ring:focus-visible { fill: var(--mastery-fill); outline: none; }
+.learner-map .map-frame { border-radius: .5rem; }
+.learner-map .map-svg { max-height: none; }
+.learner-map-label { min-height: 3rem; padding-block: .6rem; font-weight: 500; line-height: 1.5; }
 .intro .btn { margin-top: 1.5rem; }
 .welcome-layout { max-width: 72rem; margin: auto; display: grid; gap: 2rem; align-items: start; }
 .welcome-copy { max-width: 40rem; display: grid; gap: 1rem; }
