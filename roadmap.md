@@ -11,6 +11,6 @@
 - [x] Verify all assessment flows, scoring, persistence, and mobile layout.
 - [x] Add an adaptive-only learner map with tested mastery bands and adaptive-history seen status.
 - [x] Verify session summaries, country labels, small-country phone interaction, and unchanged fixed mode.
-- [ ] Add course home, saved welcome/session completion, and next-step guidance.
-- [ ] Preserve group links without learner-facing version labels and connect completion screens.
-- [ ] Add final score comparison, saved survey, and copyable results; verify both group flows.
+- [x] Add course home, saved welcome/session completion, and next-step guidance.
+- [x] Preserve group links without learner-facing version labels and connect completion screens.
+- [x] Add final score comparison, saved survey, and copyable results; verify both group flows.

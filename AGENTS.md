@@ -17,3 +17,6 @@
 - Store assessments separately from practice history/mastery in version-1 browser progress; preserve old Locate-only baselines and display an unavailable transfer score rather than inventing one.
 - Shuffle transfer choices only when a question is shown after hydration, independently of the adaptive seed, so tests never influence practice scheduling.
 - Derive learner-map bands and seen status from mastery and adaptive target history in `src/quiz/learnerMap.ts`; reuse `AfricaMap` geometry and controls without mutating learning or scheduling state.
+- Use `/` for course home, `/practice` for sessions, and `/results` for final feedback; carry validated mode/debug search on every course link to preserve group assignment.
+- Keep course completion and survey under the existing version-1 progress object; store session completions explicitly rather than inferring completed rounds from partial answer history.
+- Keep next-step decisions, survey validation, and result-text formatting in `src/quiz/course.ts` and share the developer panel across course pages so progress logic stays independently testable.

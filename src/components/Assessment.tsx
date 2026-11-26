@@ -1,7 +1,8 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { AfricaMap } from "@/components/AfricaMap";
 import { Button } from "@/components/ui/button";
+import { DebugPanel } from "@/components/DebugPanel";
 import { countryName } from "@/quiz/countries";
 import { emptyProgress, loadProgress, saveProgress } from "@/quiz/progress";
 import { completePreTest } from "@/quiz/preTest";
@@ -10,6 +11,7 @@ import { completeTest, shuffleOptions, TEST_KINDS, TEST_LABELS, TEST_LOCATE_CODE
 type Props = { kind: TestKind; search: { mode: "adaptive" | "fixed"; debug: boolean } };
 
 export function Assessment({ kind, search }: Props) {
+  const navigate = useNavigate();
   const [ready, setReady] = useState(false);
   const [answers, setAnswers] = useState<LocateAnswer[]>([]);
   const [transferAnswers, setTransferAnswers] = useState<string[]>([]);
@@ -18,6 +20,9 @@ export function Assessment({ kind, search }: Props) {
   const [progress, setProgress] = useState(emptyProgress);
   const [storageError, setStorageError] = useState(false);
   const locked = useRef(false);
+  useEffect(() => {
+    if (kind === "delayed" && result) void navigate({ to: "/results", search, replace: true });
+  }, [kind, result, navigate, search.mode, search.debug]);
 
   useEffect(() => {
     try {
@@ -80,13 +85,15 @@ export function Assessment({ kind, search }: Props) {
     </table>}
     {storageError && <p role="alert" className="muted">Your result could not be saved in this browser.</p>}
     <div className="test-actions">
-      <Button asChild className="btn"><Link to="/" search={search}>{kind === "pre" ? "Start practice" : "Return to practice"}</Link></Button>
+      <Button asChild className="btn"><Link to="/" search={search}>Return to course home</Link></Button>
       {kind === "post" && <Button asChild variant="outline"><Link to="/delayed-test" search={search}>Take the delayed test</Link></Button>}
     </div>
   </div></main>;
 
   return <div className="app-wrap">
-    <header className="app-header"><p className="eyebrow">Map Quiz <span className="mode-label">{TEST_LABELS[kind]}</span></p></header>
+    <header className="app-header"><p className="eyebrow">Map Quiz <span className="mode-label">{TEST_LABELS[kind]}</span></p><Button asChild variant="link"><Link to="/" search={search}>Course home</Link></Button></header>
+    {search.debug && <DebugPanel progress={progress} fixed={search.mode === "fixed"} />}
+    {kind === "delayed" && <p className="delayed-assessment-note muted">The delayed test works best the next day. Take it when you are ready.</p>}
     {code ? <main className="shell quiz"><section className="side">
       <p className="eyebrow">Locate · Question {answers.length + 1} of 15</p>
       <p className="muted">Click this country on the map</p><h2>{countryName(code)}</h2>

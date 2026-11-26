@@ -16,7 +16,8 @@ export function restoreCourse(value: unknown, returning: boolean): CourseProgres
   const course = emptyCourse();
   course.welcomeDone = returning;
   if (!value || typeof value !== "object") return course;
-  course.welcomeDone = Reflect.get(value, "welcomeDone") === true || returning;
+  const welcome: unknown = Reflect.get(value, "welcomeDone");
+  course.welcomeDone = typeof welcome === "boolean" ? welcome : returning;
   const sessions: unknown = Reflect.get(value, "sessionsDone");
   if (typeof sessions === "number" && Number.isSafeInteger(sessions) && sessions >= 0) course.sessionsDone = sessions;
   const survey: unknown = Reflect.get(value, "survey");
