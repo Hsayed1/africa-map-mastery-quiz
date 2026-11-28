@@ -14,3 +14,5 @@
 - [x] Add course home, saved welcome/session completion, and next-step guidance.
 - [x] Preserve group links without learner-facing version labels and connect completion screens.
 - [x] Add final score comparison, saved survey, and copyable results; verify both group flows.
+- [x] Cycle fixed practice through all countries using saved fixed answers and update next-five previews.
+- [x] Test fixed-order coverage, wrapping, question choices, and continuation through Start again and reload.

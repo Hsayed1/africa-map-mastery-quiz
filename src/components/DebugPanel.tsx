@@ -1,11 +1,11 @@
 import { COUNTRIES, type Country } from "@/quiz/countries";
 import { CONFUSABLE_PAIRS, pairConfusionCounts } from "@/quiz/confusablePairs";
 import { planNext } from "@/quiz/scheduler";
-import { buildSession } from "@/quiz/questions";
+import { nextFixedCountries } from "@/quiz/fixedOrder";
 import type { Progress } from "@/quiz/progress";
 
 export function DebugPanel({ progress, fixed, countries }: { progress: Progress; fixed: boolean; countries?: Country[] }) {
-  const plan = countries ?? (fixed ? buildSession().slice(0, 5).map((q) => q.country)
+  const plan = countries ?? (fixed ? nextFixedCountries(progress.history)
     : planNext(progress.scores, progress.history.filter((a) => a.mode === "adaptive"), progress.seed));
   const counts = pairConfusionCounts(progress.history);
   return <aside className="debug-panel">

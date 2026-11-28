@@ -20,3 +20,4 @@
 - Use `/` for course home, `/practice` for sessions, and `/results` for final feedback; carry validated mode/debug search on every course link to preserve group assignment.
 - Keep course completion and survey under the existing version-1 progress object; store session completions explicitly rather than inferring completed rounds from partial answer history.
 - Keep next-step decisions, survey validation, and result-text formatting in `src/quiz/course.ts` and share the developer panel across course pages so progress logic stays independently testable.
+- Keep fixed practice order, history-based offsets, and previews in `src/quiz/fixedOrder.ts`; derive offsets only from saved fixed answers so sessions continue without affecting adaptive state.

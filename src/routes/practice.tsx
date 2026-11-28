@@ -6,7 +6,8 @@ import { AfricaMap } from "@/components/AfricaMap";
 import { LearnerMap } from "@/components/LearnerMap";
 import { DebugPanel } from "@/components/DebugPanel";
 import { countryName } from "@/quiz/countries";
-import { buildSession, questionFor, SESSION_LENGTH, type Question } from "@/quiz/questions";
+import { questionFor, SESSION_LENGTH, type Question } from "@/quiz/questions";
+import { buildFixedSession, nextFixedCountries } from "@/quiz/fixedOrder";
 import { CONFIDENCES, updateMastery, type Confidence } from "@/quiz/masteryModel";
 import { planNext } from "@/quiz/scheduler";
 import { emptyProgress, loadProgress, saveProgress, type AnswerRecord } from "@/quiz/progress";
@@ -31,7 +32,6 @@ export const Route = createFileRoute("/practice")({
 function Practice() {
   const { mode, debug } = Route.useSearch();
   const fixed = mode === "fixed";
-  const fixedQuestions = useMemo(() => buildSession(), []);
   const [progress, setProgress] = useState(emptyProgress);
   const [ready, setReady] = useState(false);
   const [storageError, setStorageError] = useState(false);
@@ -50,7 +50,7 @@ function Practice() {
     if (!ready) return;
     setAnswers([]); setConfidence(null); setI(0); answered.current = false;
     const first = planNext(progress.scores, progress.history.filter((a) => a.mode === "adaptive"), progress.seed)[0];
-    if (first) { setQuestions(fixed ? fixedQuestions : [questionFor(first, 0)]); setStage("quiz"); }
+    if (first) { setQuestions(fixed ? buildFixedSession(progress.history) : [questionFor(first, 0)]); setStage("quiz"); }
   }, [ready, mode, debug]);
 
   const adaptiveHistory = useMemo(() => progress.history.filter((a) => a.mode === "adaptive"), [progress.history]);
@@ -69,7 +69,7 @@ function Practice() {
   const start = () => {
     const first = plan[0];
     if (!first) return;
-    setQuestions(fixed ? fixedQuestions : [questionFor(first, 0)]);
+    setQuestions(fixed ? buildFixedSession(progress.history) : [questionFor(first, 0)]);
     setI(0); setAnswers([]); setConfidence(null); answered.current = false; setStage("quiz");
   };
   const choose = (code: string) => {
@@ -102,7 +102,7 @@ function Practice() {
     highlight[q.country.code] = "correct";
   } else if (q?.type === "name") highlight[q.country.code] = "target";
   const missed = answers.filter((a) => !a.correct);
-  const debugPlan = fixed ? fixedQuestions.slice(stage === "quiz" ? i + (answer ? 1 : 0) : 0).slice(0, 5).map((item) => item.country)
+  const debugPlan = fixed ? nextFixedCountries(progress.history)
     : stage === "quiz" && !answer && q ? [q.country, ...plan.slice(1)] : plan;
 
   return (
