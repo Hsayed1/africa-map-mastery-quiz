@@ -56,7 +56,7 @@ function Results() {
       {storageError && <p role="alert">Your answers could not be saved in this browser.</p>}
       <div className="test-actions"><Button disabled={!ready} onClick={copy}>{copyStatus === "Results copied." ? <Check /> : <Copy />}Copy my results</Button><Button asChild variant="outline"><Link to="/practice" search={search}>Practice again</Link></Button></div>
       <p role="status">{copyStatus}</p>
-      {copyStatus.startsWith("Copy is unavailable") && <textarea aria-label="Results to copy" readOnly rows={12} value={resultsText(progress)} />}
+      {copyStatus.startsWith("Copy is unavailable") && <textarea aria-label="Results to copy" readOnly rows={12} value={resultsText(progress, false)} />}
     </main>
   </div>;
 }

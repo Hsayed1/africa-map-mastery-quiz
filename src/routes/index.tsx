@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { AfricaMap } from "@/components/AfricaMap";
 import { DebugPanel } from "@/components/DebugPanel";
 import { useProgress } from "@/hooks/use-progress";
-import { courseSteps, nextCourseStep } from "@/quiz/course";
+import { courseSteps, nextCourseStep, PRACTICE_TARGET } from "@/quiz/course";
 
 export const Route = createFileRoute("/")({
   validateSearch: (search: Record<string, unknown>) => ({ mode: search['mode'] === "fixed" ? "fixed" as const : "adaptive" as const, debug: search['debug'] === true || search['debug'] === "true" }),
@@ -31,7 +31,7 @@ function CourseHome() {
         <ol className="course-steps">{courseSteps(progress).map((step, i) => <li key={step.label}>
           <span className={`step-status ${step.done ? "done" : ""}`} aria-label={step.done ? "Complete" : "Not complete"}>{step.done ? <Check size={18} /> : i + 1}</span>
           <Button asChild variant="link"><Link to={step.to} search={search}>{step.label}</Link></Button>
-          {step.to === "/practice" && <span className="muted session-count">{progress.course.sessionsDone} completed</span>}
+          {step.to === "/practice" && <span className="muted session-count">{progress.course.sessionsDone} of {PRACTICE_TARGET} sessions completed</span>}
         </li>)}</ol>
         <div className="test-actions"><Button asChild disabled={!ready}><Link to={next.to} search={search}>Next step <ArrowRight size={16} /></Link></Button><span className="muted">{next.label}</span></div>
         <div className="course-options">

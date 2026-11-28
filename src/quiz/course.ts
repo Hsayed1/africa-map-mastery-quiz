@@ -9,6 +9,7 @@ export const SURVEY_QUESTIONS = [
 ] as const;
 export type Survey = { ratings: (number | null)[]; comments: string };
 export type CourseProgress = { welcomeDone: boolean; sessionsDone: number; survey: Survey };
+export const PRACTICE_TARGET = 4;
 export function emptyCourse(): CourseProgress {
   return { welcomeDone: false, sessionsDone: 0, survey: { ratings: [null, null, null, null], comments: "" } };
 }
@@ -36,7 +37,7 @@ export function courseSteps(progress: Progress) {
   return [
     { label: "Welcome", to: "/welcome", done: progress.course.welcomeDone },
     { label: "Pre test", to: "/pre-test", done: !!progress.tests.pre || !!progress.preTest },
-    { label: "Practice sessions", to: "/practice", done: progress.course.sessionsDone > 0 },
+    { label: "Practice sessions", to: "/practice", done: progress.course.sessionsDone >= PRACTICE_TARGET },
     { label: "Post test", to: "/post-test", done: !!progress.tests.post },
     { label: "Delayed test", to: "/delayed-test", done: !!progress.tests.delayed },
   ] as const;
@@ -44,13 +45,15 @@ export function courseSteps(progress: Progress) {
 export function nextCourseStep(progress: Progress) {
   return courseSteps(progress).find((step) => !step.done) ?? { label: "Your results", to: "/results", done: true } as const;
 }
-export function resultsText(progress: Progress): string {
+export function resultsText(progress: Progress, includeGroupCode = true): string {
+  const firstMode = progress.history[0]?.mode;
+  const groupCode = firstMode === "adaptive" ? "A" : firstMode === "fixed" ? "B" : "none yet";
   const scores = TEST_KINDS.map((kind) => {
     const result = progress.tests[kind];
     const legacy = kind === "pre" ? progress.preTest : null;
     return `${TEST_LABELS[kind]}: Locate ${result ? `${result.locateScore}/15` : legacy ? `${legacy.score}/15` : "Not taken"}; Transfer ${result ? `${result.transferScore}/6` : "Unavailable"}`;
   });
-  return ["Map Quiz — Africa", ...scores, `Practice sessions completed: ${progress.course.sessionsDone}`, "", "Feedback (1–5)",
+  return ["Map Quiz — Africa", ...(includeGroupCode ? [`Group code: ${groupCode}`] : []), ...scores, `Practice sessions completed: ${progress.course.sessionsDone}`, "", "Feedback (1–5)",
     ...SURVEY_QUESTIONS.map((question, i) => `${question} ${progress.course.survey.ratings[i] ?? "Not answered"}`),
     `Comments: ${progress.course.survey.comments || "None"}`].join("\n");
 }

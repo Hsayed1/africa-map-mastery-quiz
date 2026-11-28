@@ -16,3 +16,5 @@
 - [x] Add final score comparison, saved survey, and copyable results; verify both group flows.
 - [x] Cycle fixed practice through all countries using saved fixed answers and update next-five previews.
 - [x] Test fixed-order coverage, wrapping, question choices, and continuation through Start again and reload.
+- [x] Set the four-session course target and conditional break reminder.
+- [x] Add copy-only saved group codes and debug-only practice shortcuts; verify learner and debug flows.

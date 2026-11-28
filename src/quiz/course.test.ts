@@ -4,7 +4,7 @@ import { emptyProgress, loadProgress, saveProgress, STORAGE_KEY } from "./progre
 import { completeTest, TEST_LOCATE_CODES, TRANSFER_QUESTIONS } from "./tests";
 
 describe("course progress", () => {
-  it("guides welcome, pre, one practice session, post, delayed, and final results in order", () => {
+  it("guides welcome, pre, four practice sessions, post, delayed, and final results in order", () => {
     const progress = emptyProgress();
     expect(nextCourseStep(progress).to).toBe("/welcome");
     progress.course.welcomeDone = true;
@@ -15,6 +15,10 @@ describe("course progress", () => {
     progress.tests.pre = result("pre");
     expect(nextCourseStep(progress).to).toBe("/practice");
     progress.course.sessionsDone = 1;
+    expect(nextCourseStep(progress).to).toBe("/practice");
+    progress.course.sessionsDone = 3;
+    expect(courseSteps(progress).find((step) => step.to === "/practice")?.done).toBe(false);
+    progress.course.sessionsDone = 4;
     expect(nextCourseStep(progress).to).toBe("/post-test");
     progress.tests.post = result("post");
     expect(nextCourseStep(progress).to).toBe("/delayed-test");
@@ -46,5 +50,22 @@ describe("course progress", () => {
     expect(text).toContain("Pre test: Locate Not taken; Transfer Unavailable");
     expect(text).toContain("The tool was easy to use. 5");
     expect(text).toContain("Comments: Thank you");
+  });
+  it("copies group code none yet when there are no saved practice answers", () => {
+    expect(resultsText(emptyProgress())).toContain("Group code: none yet");
+  });
+  it("copies group code A from adaptive practice, independent of later mode changes", () => {
+    const progress = emptyProgress();
+    progress.history.push({ countryCode: "NGA", chosen: "NGA", correct: true, confidence: "Guess", mode: "adaptive", type: "locate", answeredAt: "2026-11-28" });
+    progress.history.push({ ...progress.history[0], countryCode: "EGY", chosen: "EGY", correct: true, confidence: "Guess", mode: "fixed", type: "name", answeredAt: "2026-11-28" });
+    expect(resultsText(progress)).toContain("Group code: A");
+  });
+  it("copies group code B from fixed practice", () => {
+    const progress = emptyProgress();
+    progress.history.push({ countryCode: "NGA", chosen: "NGA", correct: true, confidence: "Guess", mode: "fixed", type: "locate", answeredAt: "2026-11-28" });
+    expect(resultsText(progress)).toContain("Group code: B");
+  });
+  it("omits the group code from on-screen fallback text", () => {
+    expect(resultsText(emptyProgress(), false)).not.toContain("Group code:");
   });
 });

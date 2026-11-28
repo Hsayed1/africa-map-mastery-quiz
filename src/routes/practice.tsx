@@ -8,6 +8,7 @@ import { DebugPanel } from "@/components/DebugPanel";
 import { countryName } from "@/quiz/countries";
 import { questionFor, SESSION_LENGTH, type Question } from "@/quiz/questions";
 import { buildFixedSession, nextFixedCountries } from "@/quiz/fixedOrder";
+import { PRACTICE_TARGET } from "@/quiz/course";
 import { CONFIDENCES, updateMastery, type Confidence } from "@/quiz/masteryModel";
 import { planNext } from "@/quiz/scheduler";
 import { emptyProgress, loadProgress, saveProgress, type AnswerRecord } from "@/quiz/progress";
@@ -111,10 +112,10 @@ function Practice() {
         <p className="eyebrow">Map Quiz <span className="mode-label">Practice</span></p>
         <div className="header-actions">
           <Button asChild variant="link" size="sm"><Link to="/" search={{ mode, debug }}>Course home</Link></Button>
-          <Button asChild variant="link" size="sm"><Link to="/post-test" search={{ mode, debug }}>Post test</Link></Button>
-          <Button asChild variant="link" size="sm"><Link to="/delayed-test" search={{ mode, debug }}>Delayed test</Link></Button>
+          {debug && <Button asChild variant="link" size="sm"><Link to="/post-test" search={{ mode, debug }}>Post test</Link></Button>}
+          {debug && <Button asChild variant="link" size="sm"><Link to="/delayed-test" search={{ mode, debug }}>Delayed test</Link></Button>}
           <Button asChild variant="link" size="sm"><Link to="/welcome" search={{ mode, debug }}>Review the welcome page</Link></Button>
-          <Button variant="ghost" size="sm" onClick={reset} disabled={!ready}><RotateCcw />Reset progress</Button>
+          {debug && <Button variant="ghost" size="sm" onClick={reset} disabled={!ready}><RotateCcw />Reset progress</Button>}
         </div>
       </header>
       {storageError && <p role="alert" className="storage-warning">Progress could not be saved in this browser. Your current round still works.</p>}
@@ -140,6 +141,7 @@ function Practice() {
               <h2 id="mixed-pairs-heading">Pairs you still mix up</h2>
               {mixedPairs.length ? <ul className="missed">{mixedPairs.map((pair) => <li key={pair.id}>{pair.label} — {pairCounts[pair.id]}</li>)}</ul> : <p className="muted">No pair mix-ups recorded.</p>}
             </section>}
+            {progress.course.sessionsDone < PRACTICE_TARGET && <p className="muted">Take a break before your next session. Spacing your practice helps you remember.</p>}
             <div className="test-actions">
               <Button asChild className="btn"><Link to="/" search={{ mode, debug }}>Return to course home</Link></Button>
               <Button variant="outline" onClick={start}>Start again</Button>
